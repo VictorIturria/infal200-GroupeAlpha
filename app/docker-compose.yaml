@@ -1,0 +1,41 @@
+
+services:
+
+  database:
+    image: postgres:16
+    container_name: logisud-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: logisud
+      POSTGRES_USER: logisud
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U logisud -d logisud"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    container_name: logisud-app
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://logisud:${DB_PASSWORD}@database:5432/logisud
+      DATABASE_CONNECT_TIMEOUT: 30
+      HOST: 0.0.0.0
+      PORT: 8000
+      WORKERS: 2
+      STORAGE_DIR: /app/storage
+    volumes:
+      - app_storage:/app/storage
+    depends_on:
+      database:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  app_storage:
