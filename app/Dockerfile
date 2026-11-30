@@ -6,4 +6,4 @@ COPY . .
 
 RUN pip install --no-cache-dir .
 
-CMD ["python", "-m", "./src/logisud"]
+CMD ["python", "-m", "logisud"]
