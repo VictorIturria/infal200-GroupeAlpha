@@ -27,3 +27,5 @@ EXPOSE 8000
 
 # Démarrage
 CMD ["logisud"]
+
+#bonjour
